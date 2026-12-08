@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านค้าอุปกรณ์การเรียนออนไลน์ · วิทยาลัยเทคนิคนนทบุรี</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4/fonts/remixicon.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+:root{--bg:#faf9f4;--card:#ffffff;--text:#0f172a;--muted:#64748b;--accent:#297a2e;--accent-soft:rgba(41,122,46,.14);--accent2:#d97706;--accent2-soft:rgba(217,119,6,.14);--border:rgba(15,23,42,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,.hd{font-family:'Kanit',sans-serif}
+.reveal{opacity:0;transform:translateY(16px);animation:fu .5s ease forwards}
+@keyframes fu{to{opacity:1;transform:translateY(0)}}
+.pcard{transition:transform .18s ease,box-shadow .18s ease}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:600;cursor:pointer;border:none;transition:all .15s ease;font-family:'Sarabun',sans-serif;font-size:14px;padding:9px 16px}
+.btn-pri{background:var(--accent);color:#fff}.btn-pri:hover{background:#1f5f23}.btn-pri:disabled{background:#cbd5c8;cursor:not-allowed}
+.btn-acc2{background:var(--accent2);color:#fff}.btn-acc2:hover{background:#b45309}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{background:rgba(15,23,42,.04)}
+.btn-danger{background:#fee2e2;color:#b91c1c}.btn-danger:hover{background:#fecaca}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .15s}
+.pill:hover{border-color:var(--accent);color:var(--accent)}.pill.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.sz{padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .12s}
+.sz:hover{border-color:var(--accent)}.sz.on{background:var(--accent);color:#fff;border-color:var(--accent)}.sz-off{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.stk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.stk-ok{background:rgba(41,122,46,.12);color:#1f5f23}.stk-low{background:rgba(217,119,6,.15);color:#b45309}.stk-out{background:rgba(185,28,28,.12);color:#b91c1c}
+.st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.st-pending{background:rgba(217,119,6,.15);color:#b45309}.st-confirmed{background:rgba(37,99,171,.13);color:#1e40af}.st-ready{background:rgba(41,122,46,.14);color:#1f5f23}.st-delivered{background:rgba(100,116,139,.15);color:#475569}.st-cancel{background:rgba(185,28,28,.12);color:#b91c1c}
+.tab{padding:10px 18px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.qtybtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;font-weight:700;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center}
+.qtybtn:hover{border-color:var(--accent);color:var(--accent)}
+.bar{height:8px;border-radius:999px;background:rgba(15,23,42,.08);overflow:hidden}.bar>div{height:100%;border-radius:999px;transition:width .3s ease}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fu .3s ease}
+input,select,textarea{font-family:'Sarabun',sans-serif}
+.rowhover{transition:background .12s}.rowhover:hover{background:rgba(15,23,42,.03)}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;overflow-y:auto;padding:40px 16px;display:flex;justify-content:center}
+.overlay.side{justify-content:flex-end;padding:0}
+.finput{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff}
+.flabel{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+/* พิมพ์สลิป */
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden!important}
+  #printArea,#printArea *{visibility:visible!important}
+  #printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:10px}
+  .no-print{display:none!important}
+}
+.rcpt{max-width:340px;margin:0 auto;border:1px dashed #555;padding:16px;font-family:'Sarabun',sans-serif;color:#111;background:#fff}
+.rcpt h2{font-family:'Kanit',sans-serif;font-size:16px;margin:0 0 2px;text-align:center}
+.rcpt .sub{font-size:11px;text-align:center;color:#555;margin-bottom:10px}
+.rcpt table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.rcpt td{padding:3px 0;border-bottom:1px dotted #bbb}
+.rcpt .tot{font-weight:700;font-size:14px}
+.rcpt .qr{text-align:center;margin:10px 0}
+.rcpt .ft{font-size:10px;color:#666;text-align:center;margin-top:8px;border-top:1px dashed #999;padding-top:6px}
+.scanbox{position:relative;max-width:420px;margin:0 auto}
+.scanbox video{width:100%;border-radius:14px;border:2px solid var(--accent)}
+.scanbox::after{content:'';position:absolute;inset:12%;border:2px solid var(--accent2);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.25);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="printArea"></div>
+<script>
+(function(){
+var DEFAULT_PRODUCTS=[
+ {id:'p1',name:'เสื้อเชิ้ตนักศึกษา สีขาว (แขนสั้น)',cat:'ชุดนักศึกษา',price:220,icon:'ri-shirt-line',grad:'linear-gradient(135deg,#297a2e,#57a75c)',sizes:['S','M','L','XL'],stock:{'S':15,'M':32,'L':18,'XL':6}},
+ {id:'p2',name:'กางเกงขายาวนักศึกษา สีกรมท่า',cat:'ชุดนักศึกษา',price:390,icon:'ri-t-shirt-line',grad:'linear-gradient(135deg,#1e3a5f,#3b6ea5)',sizes:['S','M','L','XL'],stock:{'S':28,'M':24,'L':14,'XL':5}},
+ {id:'p3',name:'กระโปรงนักศึกษา',cat:'ชุดนักศึกษา',price:320,icon:'ri-t-shirt-line',grad:'linear-gradient(135deg,#7a2957,#b5578a)',sizes:['S','M','L','XL'],stock:{'S':10,'M':16,'L':7,'XL':0}},
+ {id:'p4',name:'เนคไทนักศึกษา',cat:'ชุดนักศึกษา',price:90,icon:'ri-attachment-line',grad:'linear-gradient(135deg,#b45309,#d97706)',sizes:['เดียว'],stock:{'เดียว':45}},
+ {id:'p5',name:'ชุดกีฬา (เสื้อ + กางเกงขาสั้น)',cat:'ชุดกีฬา',price:450,icon:'ri-basketball-line',grad:'linear-gradient(135deg,#dc4a38,#f08a5d)',sizes:['M','L','XL'],stock:{'M':20,'L':12,'XL':4}},
+ {id:'p6',name:'ชุดทำงานฝึกหัดช่าง (Jumpsuit)',cat:'ชุดฝึกงาน',price:590,icon:'ri-tools-line',grad:'linear-gradient(135deg,#4b5563,#6b7280)',sizes:['M','L','XL'],stock:{'M':8,'L':5,'XL':2}},
+ {id:'p7',name:'ชุดเครื่องมือวิชาชีพพื้นฐาน',cat:'อุปกรณ์การเรียน',price:890,icon:'ri-briefcase-line',grad:'linear-gradient(135deg,#0d9488,#2dd4bf)',sizes:['เดียว'],stock:{'เดียว':12}},
+ {id:'p8',name:'ชุดสมุดและเครื่องเขียน',cat:'อุปกรณ์การเรียน',price:120,icon:'ri-pencil-ruler-line',grad:'linear-gradient(135deg,#2563ab,#60a5fa)',sizes:['เดียว'],stock:{'เดียว':60}},
+ {id:'p9',name:'เครื่องคิดเลขวิทยาศาสตร์',cat:'อุปกรณ์การเรียน',price:350,icon:'ri-calculator-line',grad:'linear-gradient(135deg,#7c3aed,#a78bfa)',sizes:['เดียว'],stock:{'เดียว':22}},
+ {id:'p10',name:'เข็มขัด + เข็มกลัดนักศึกษา',cat:'ชุดนักศึกษา',price:80,icon:'ri-shopping-bag-line',grad:'linear-gradient(135deg,#b45309,#d97706)',sizes:['เดียว'],stock:{'เดียว':38}}
+];
+var GRADS=[
+ 'linear-gradient(135deg,#297a2e,#57a75c)','linear-gradient(135deg,#1e3a5f,#3b6ea5)','linear-gradient(135deg,#7a2957,#b5578a)',
+ 'linear-gradient(135deg,#b45309,#d97706)','linear-gradient(135deg,#dc4a38,#f08a5d)','linear-gradient(135deg,#4b5563,#6b7280)',
+ 'linear-gradient(135deg,#0d9488,#2dd4bf)','linear-gradient(135deg,#2563ab,#60a5fa)','linear-gradient(135deg,#7c3aed,#a78bfa)'
+];
+var ICONS=['ri-shirt-line','ri-t-shirt-line','ri-attachment-line','ri-basketball-line','ri-tools-line','ri-briefcase-line','ri-pencil-ruler-line','ri-calculator-line','ri-shopping-bag-line','ri-book-line','ri-pencil-line','ri-ruler-line','ri-backpack-line','ri-scissors-line','ri-paint-brush-line','ri-cpu-line','ri-wrench-line','ri-hammer-line','ri-cup-line','ri-sneaker-line'];
+var ST_META={pending:{label:'รอการยืนยัน',cls:'st-pending'},confirmed:{label:'ยืนยันแล้ว',cls:'st-confirmed'},ready:{label:'พร้อมรับของ',cls:'st-ready'},delivered:{label:'รับของแล้ว',cls:'st-delivered'},cancelled:{label:'ยกเลิกแล้ว',cls:'st-cancel'}};
+var NEXT={pending:'confirmed',confirmed:'ready',ready:'delivered'};
+var NEXT_LABEL={pending:'ยืนยันออเดอร์',confirmed:'ทำเครื่องหมาย พร้อมรับของ',ready:'ทำเครื่องหมาย รับของแล้ว'};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fmt(n){return Number(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function val(id){var el=document.getElementById(id);return el?el.value:''}
+function totalStock(p){var s=0;for(var k in p.stock)s+=p.stock[k];return s}
+var MAXSTK=0;
+function recomputeMax(){var m=0;state.products.forEach(function(p){for(var k in p.stock)m=Math.max(m,p.stock[k])});MAXSTK=m||1}
+function catsList(){var s={};state.products.forEach(function(p){s[p.cat]=1});return ['ทั้งหมด'].concat(Object.keys(s))}
+function getP(pid){for(var i=0;i<state.products.length;i++)if(state.products[i].id===pid)return state.products[i];return null}
+function getOrder(id){for(var i=0;i<state.orders.length;i++)if(state.orders[i].id===id)return state.orders[i];return null}
+function cartCount(){var c=0;state.cart.forEach(function(i){c+=i.qty});return c}
+function cartTotal(){var t=0;state.cart.forEach(function(i){t+=i.qty*i.price});return t}
+function toast(msg){state.toast=msg;render();setTimeout(function(){state.toast=null;render()},1800)}
+function stockBadge(n){if(n<=0)return'<span class="stk stk-out"><i class="ri-close-circle-line"></i> หมดชั่วคราว</span>';if(n<5)return'<span class="stk stk-low"><i class="ri-alert-line"></i> เหลือ '+n+' ชิ้น ใกล้หมด</span>';return'<span class="stk stk-ok"><i class="ri-checkbox-circle-line"></i> คงเหลือ '+n+' ชิ้น</span>'}
+/* QR เป็นภาพ (ใช้ไลบรารี qrcode-generator วาดลง canvas) */
+function qrDataURL(text,px){
+  px=px||160;
+  try{
+    if(typeof qrcode==='undefined')return '';
+    var qr=qrcode(0,'M');qr.addData(text);qr.make();
+    var n=qr.getModuleCount(),cell=Math.max(2,Math.floor(px/n)),s=cell*n;
+    var c=document.createElement('canvas');c.width=s;c.height=s;
+    var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,s,s);ctx.fillStyle='#111';
+    for(var r=0;r<n;r++)for(var col=0;col<n;col++)if(qr.isDark(r,col))ctx.fillRect(col*cell,r*cell,cell,cell);
+    return c.toDataURL('image/png');
+  }catch(e){return ''}
+}
+function qrBlock(o,px){
+  var u=qrDataURL('NTC-ORDER:'+o.id,px||160);
+  return '<div style="text-align:center;margin:10px 0">'+
+    (u?'<img src="'+u+'" style="width:'+(px||150)+'px;height:'+(px||150)+'px;background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border)">':'')+
+    '<div class="hd" style="font-size:22px;font-weight:700;letter-spacing:3px;margin-top:8px">#'+o.id+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-top:2px"><i class="ri-qr-code-line"></i> แสดง QR หรือเลขที่ออเดอร์นี้ให้แม่ค้าสแกน/ตรวจสอบตอนรับของ</div></div>';
+}
+/* ย่อขนาดรูปสินค้าเพื่อเก็บใน localStorage */
+var pendingImgData=null,pendingImgCleared=false;
+function downscaleImg(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var max=320,w=im.width,h=im.height;if(w>max){h=Math.round(h*max/w);w=max}
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(im,0,0,w,h);cb(c.toDataURL('image/jpeg',0.72));
+  };im.src=fr.result};
+  fr.readAsDataURL(file);
+}
+/* กล้องสแกน QR */
+var scanStream=null,scanRaf=null;
+function stopScan(){
+  if(scanStream){try{scanStream.getTracks().forEach(function(t){t.stop()})}catch(e){}scanStream=null}
+  if(scanRaf){cancelAnimationFrame(scanRaf);scanRaf=null}
+}
+function attachScan(){
+  if(!(state.role==='admin'&&state.adminTab==='scan'&&state.scanActive))return;
+  var v=document.getElementById('scanVideo');if(!v)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof jsQR==='undefined'){
+    toast('กล้องหรือไลบรารีสแกนไม่พร้อม ใช้การกรอกเลขที่ออเดอร์แทน');state.scanActive=false;render();return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+    scanStream=stream;v.srcObject=stream;v.play();
+    var cv=document.getElementById('scanCanvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
+    function tick(){
+      if(!scanStream)return;
+      if(v.readyState===v.HAVE_ENOUGH_DATA&&v.videoWidth>0){
+        var w=480,h=Math.round(v.videoHeight*(480/v.videoWidth));cv.width=w;cv.height=h;
+        ctx.drawImage(v,0,0,w,h);
+        try{var img=ctx.getImageData(0,0,w,h),code=jsQR(img.data,w,h);if(code&&code.data){handleScanResult(code.data);return}}catch(e){}
+      }
+      scanRaf=requestAnimationFrame(tick);
+    }
+    scanRaf=requestAnimationFrame(tick);
+  }).catch(function(){toast('เปิดกล้องไม่ได้ (อาจต้องเปิดผ่าน https) กรุณากรอกเลขที่ออเดอร์แทน');state.scanActive=false;render()});
+}
+function handleScanResult(data){
+  stopScan();state.scanActive=false;
+  var id=data;
+  if(data.indexOf('NTC-ORDER:')===0)id=data.slice(10);
+  else{var m=data.match(/\d{4,8}/);if(m)id=m[0]}
+  state.verifyId=String(id).trim();render();
+}
+/* รายงาน: กรองออเดอร์ตามช่วงเวลา */
+function reportOrders(){
+  var r=state.reportRange,now=Date.now(),from=0,to=now;
+  if(r==='today'){var d=new Date();d.setHours(0,0,0,0);from=d.getTime()}
+  else if(r==='7d'){from=now-7*86400000}
+  else if(r==='month'){var d2=new Date();d2.setDate(1);d2.setHours(0,0,0,0);from=d2.getTime()}
+  else if(r==='custom'){
+    if(state.reportFrom)from=new Date(state.reportFrom+'T00:00:00').getTime()||0;
+    if(state.reportTo)to=new Date(state.reportTo+'T23:59:59').getTime()||now;
+  }
+  if(r==='all')return state.orders.slice();
+  return state.orders.filter(function(o){return o.ts&&o.ts>=from&&o.ts<=to});
+}
+function downloadBlob(content,filename,type){
+  var b=new Blob([content],{type:type}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},600);
+}
+function csvCell(v){v=String(v==null?'':v);if(/[",\n]/.test(v))v='"'+v.replace(/"/g,'""')+'"';return v}
+function stamp(){var d=new Date();return d.getFullYear()+''+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+('0'+d.getHours()).slice(-2)+('0'+d.getMinutes()).slice(-2)}
+
+var state={
+  role:null,user:{name:'',id:''},view:'home',cat:'ทั้งหมด',cart:[],
+  products:load('ntc_products_v1',DEFAULT_PRODUCTS),
+  orders:load('ntc_orders_v1',[]),
+  adminTab:'dash',modal:null,toast:null,selectedSize:{},qty:{},lastOrder:null,
+  search:'',priceMin:'',priceMax:'',sort:'default',
+  reportRange:'all',reportFrom:'',reportTo:'',
+  scanActive:false,verifyId:'',editingProduct:null,slipOrderId:null
+};
+recomputeMax();
+
+function render(){
+  if(!(state.role==='admin'&&state.adminTab==='scan'&&state.scanActive))stopScan();
+  var el=document.getElementById('app');
+  el.innerHTML = state.toast ? '<div class="toast"><i class="ri-checkbox-circle-fill"></i> '+state.toast+'</div>' : '';
+  el.innerHTML += (!state.role ? renderLogin() : (state.role==='student'?renderStudent():renderAdmin()));
+  if(state.modal) el.innerHTML += renderModal();
+}
+function productMedia(p,cls){
+  return '<div style="'+(cls||'height:130px')+';background:'+p.grad+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">'+
+    (p.img?'<img src="'+p.img+'" alt="'+esc(p.name)+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()">':'')+
+    '<i class="'+p.icon+'" style="font-size:56px;color:rgba(255,255,255,.92)"></i></div>';
+}
+function header(){
+  var cartBtn = state.role==='student' ? '<button class="btn btn-ghost" onclick="App.openModal(\'cart\')" style="position:relative"><i class="ri-shopping-cart-line"></i> ตะกร้า'+(cartCount()>0?'<span style="position:absolute;top:-8px;right:-8px;background:var(--accent2);color:#fff;border-radius:999px;font-size:11px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 5px">'+cartCount()+'</span>':'')+'</button>':'';
+  var roleBadge = state.role==='student' ? '<span class="stk stk-ok"><i class="ri-user-line"></i> นักศึกษา: '+esc(state.user.name)+'</span>' : '<span class="stk stk-low"><i class="ri-store-line"></i> ผู้ดูแลร้าน: '+esc(state.user.name)+'</span>';
+  return '<div style="position:sticky;top:0;z-index:40;background:rgba(250,249,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)">'+
+    '<div class="max-w-6xl mx-auto px-4 py-3" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+
+      '<div style="width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0"><i class="ri-graduation-cap-fill" style="font-size:22px"></i></div>'+
+      '<div style="flex:1;min-width:180px"><div class="hd" style="font-size:16px;font-weight:700;line-height:1.2">วิทยาลัยเทคนิคนนทบุรี</div><div style="font-size:12px;color:var(--muted)">ระบบสั่งซื้ออุปกรณ์การเรียนออนไลน์</div></div>'+
+      roleBadge+cartBtn+
+      '<button class="btn btn-ghost" onclick="App.logout()" title="สลับบทบาท"><i class="ri-logout-circle-r-line"></i> สลับบทบาท</button>'+
+    '</div></div>';
+}
+function renderLogin(){
+  return '<div class="max-w-5xl mx-auto px-4 py-10">'+
+    '<div class="reveal" style="text-align:center;margin-bottom:36px">'+
+      '<div style="width:72px;height:72px;border-radius:20px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px"><i class="ri-graduation-cap-fill" style="font-size:36px"></i></div>'+
+      '<h1 class="hd" style="font-size:32px;font-weight:700;margin-bottom:8px">ร้านค้าอุปกรณ์การเรียนออนไลน์</h1>'+
+      '<p style="color:var(--muted);max-width:560px;margin:0 auto">วิทยาลัยเทคนิคนนทบุรี · สั่งจองชุดนักศึกษา ชุดกีฬา และอุปกรณ์การเรียนล่วงหน้า ผ่านระบบออนไลน์ รับของและชำระเงินที่ร้านค้า</p>'+
+      '<div style="margin-top:14px;display:inline-block;background:var(--accent2-soft);color:#92400e;font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px"><i class="ri-information-line"></i> ข้อมูลในหน้านี้เป็นระบบตัวอย่าง (Demo) ทุกช่องทางติดต่อเป็นข้อมูลจำลอง</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:20px;flex-wrap:wrap">'+
+      '<div class="reveal pcard" style="flex:1 1 300px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,.05)">'+
+        '<div style="width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="ri-user-line" style="font-size:24px"></i></div>'+
+        '<h2 class="hd" style="font-size:20px;font-weight:700;margin-bottom:4px">เข้าสู่ระบบในฐานะนักเรียน / นักศึกษา</h2>'+
+        '<p style="font-size:13px;color:var(--muted);margin-bottom:18px">ดูสต็อกสินค้า สั่งจองออนไลน์ ติดตามสถานะ และแสดง QR รับของ</p>'+
+        '<label class="flabel">ชื่อ-นามสกุล</label>'+
+        '<input id="sName" type="text" placeholder="เช่น นายสมชาย ใจดี" class="finput" style="margin-bottom:12px">'+
+        '<label class="flabel">รหัสนักศึกษา</label>'+
+        '<input id="sId" type="text" placeholder="เช่น 64123456" class="finput" style="margin-bottom:18px">'+
+        '<button class="btn btn-pri" style="width:100%;padding:12px" onclick="App.login(\'student\')"><i class="ri-arrow-right-circle-line"></i> เข้าสู่ร้านค้า</button>'+
+      '</div>'+
+      '<div class="reveal pcard" style="flex:1 1 300px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,.05);animation-delay:.1s">'+
+        '<div style="width:48px;height:48px;border-radius:12px;background:var(--accent2-soft);color:var(--accent2);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="ri-store-line" style="font-size:24px"></i></div>'+
+        '<h2 class="hd" style="font-size:20px;font-weight:700;margin-bottom:4px">เข้าสู่ระบบผู้ดูแลร้านค้า / อาจารย์</h2>'+
+        '<p style="font-size:13px;color:var(--muted);margin-bottom:18px">ดูออเดอร์ สแกน QR ตรวจสอบรับของ จัดการสินค้า และดาวน์โหลดรายงาน</p>'+
+        '<label class="flabel">ชื่อผู้ดูแล / อาจารย์ / แม่ค้า</label>'+
+        '<input id="aName" type="text" placeholder="เช่น อาจารย์สมศักดิ์" class="finput" style="margin-bottom:18px">'+
+        '<button class="btn btn-acc2" style="width:100%;padding:12px" onclick="App.login(\'admin\')"><i class="ri-dashboard-line"></i> เข้าสู่แดชบอร์ด</button>'+
+      '</div>'+
+    '</div>'+
+    '<div style="text-align:center;margin-top:40px;font-size:12px;color:var(--muted)"><i class="ri-copyright-line"></i> ระบบตัวอย่างสำหรับวิทยาลัยเทคนิคนนทบุรี · พัฒนาเพื่อการศึกษา</div>'+
+  '</div>';
+}
+function renderStudent(){
+  var body = state.view==='orders' ? renderMyOrders() : renderShop();
+  var tabs = '<div style="display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap;align-items:center">'+
+    '<div class="tab '+(state.view==='home'?'on':'')+'" onclick="App.setView(\'home\')"><i class="ri-store-2-line"></i> สั่งซื้อสินค้า</div>'+
+    '<div class="tab '+(state.view==='orders'?'on':'')+'" onclick="App.setView(\'orders\')"><i class="ri-file-list-3-line"></i> คำสั่งซื้อของฉัน</div>'+
+    '<div style="flex:1"></div>'+
+    '<button class="btn btn-ghost" style="margin-bottom:8px" onclick="App.openModal(\'contact\')"><i class="ri-customer-service-2-line"></i> ติดต่อผู้ดูแล</button>'+
+  '</div>';
+  return header()+ '<div class="max-w-6xl mx-auto px-4 py-6">'+tabs+body+'</div>';
+}
+function renderShop(){
+  var cats=catsList();
+  var chips = cats.map(function(c){return '<span class="pill '+(state.cat===c?'on':'')+'" onclick="App.setCat(\''+c+'\')">'+esc(c)+'</span>'}).join('');
+  var searchBar='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">'+
+    '<div style="flex:1;min-width:200px;position:relative"><i class="ri-search-line" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)"></i>'+
+    '<input id="searchInput" value="'+esc(state.search)+'" placeholder="ค้นหาสินค้า..." class="finput" style="padding-left:36px" oninput="App.setSearch(this.value)"></div>'+
+    '<input id="priceMin" type="number" min="0" value="'+state.priceMin+'" placeholder="ราคาต่ำสุด" class="finput" style="width:110px" onchange="App.setPriceMin(this.value)">'+
+    '<span style="color:var(--muted)">–</span>'+
+    '<input id="priceMax" type="number" min="0" value="'+state.priceMax+'" placeholder="ราคาสูงสุด" class="finput" style="width:110px" onchange="App.setPriceMax(this.value)">'+
+    '<select id="sortSel" class="finput" style="width:170px" onchange="App.setSort(this.value)">'+
+      '<option value="default"'+(state.sort==='default'?' selected':'')+'>เรียงตาม: แนะนำ</option>'+
+      '<option value="asc"'+(state.sort==='asc'?' selected':'')+'>ราคา: ต่ำ → สูง</option>'+
+      '<option value="desc"'+(state.sort==='desc'?' selected':'')+'>ราคา: สูง → ต่ำ</option>'+
+    '</select>'+
+    ((state.search||state.priceMin||state.priceMax)?'<button class="btn btn-ghost" onclick="App.clearFilter()"><i class="ri-close-line"></i> ล้างตัวกรอง</button>':'')+
+  '</div>';
+  var mn=parseFloat(state.priceMin),mx=parseFloat(state.priceMax),kw=(state.search||'').toLowerCase();
+  var list = state.products.filter(function(p){
+    if(state.cat!=='ทั้งหมด'&&p.cat!==state.cat)return false;
+    if(kw&&p.name.toLowerCase().indexOf(kw)<0)return false;
+    if(!isNaN(mn)&&p.price<mn)return false;
+    if(!isNaN(mx)&&p.price>mx)return false;
+    return true;
+  });
+  if(state.sort==='asc')list.sort(function(a,b){return a.price-b.price});
+  else if(state.sort==='desc')list.sort(function(a,b){return b.price-a.price});
+  var cards = list.length?list.map(renderCard).join(''):'<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)"><i class="ri-inbox-line" style="font-size:40px"></i><div style="margin-top:8px">ไม่พบสินค้าที่ค้นหา ลองปรับตัวกรอง</div></div>';
+  return searchBar+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">'+chips+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">พบสินค้า '+list.length+' รายการ</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">'+cards+'</div>';
+}
+function renderCard(p){
+  var sel = state.selectedSize[p.id] || p.sizes[0];
+  state.selectedSize[p.id]=sel;
+  var st = p.stock[sel]||0;
+  var q = state.qty[p.id]||1;
+  var szHtml = p.sizes.length>1
+    ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+p.sizes.map(function(s){var ss=p.stock[s]||0;return '<button class="sz '+(s===sel?'on':'')+(ss<=0?' sz-off':'')+'" '+(ss<=0?'disabled':'')+' onclick="App.selectSize(\''+p.id+'\',\''+s+'\')">'+s+'</button>'}).join('')+'</div>'
+    : '<div style="margin:8px 0;font-size:12px;color:var(--muted)"><i class="ri-ruler-line"></i> ขนาดเดียว</div>';
+  var pct = Math.min(100, Math.round(st/MAXSTK*100));
+  var barColor = st<=0?'#b91c1c':(st<5?'#d97706':'var(--accent)');
+  return '<div class="pcard reveal" style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column">'+
+    productMedia(p)+
+    '<div style="padding:14px;flex:1;display:flex;flex-direction:column">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px">'+esc(p.cat)+'</div>'+
+      '<div class="hd" style="font-size:15px;font-weight:600;line-height:1.35;min-height:42px">'+esc(p.name)+'</div>'+
+      '<div style="font-size:18px;font-weight:700;color:var(--accent);margin:6px 0 4px">'+fmt(p.price)+' บาท</div>'+
+      szHtml+
+      '<div style="margin:6px 0 10px">'+stockBadge(st)+'</div>'+
+      '<div class="bar" style="margin-bottom:10px"><div style="width:'+pct+'%;background:'+barColor+'"></div></div>'+
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:auto">'+
+        '<button class="qtybtn" onclick="App.changeQty(\''+p.id+'\',-1)"><i class="ri-subtract-line"></i></button>'+
+        '<span style="font-weight:700;min-width:24px;text-align:center">'+q+'</span>'+
+        '<button class="qtybtn" onclick="App.changeQty(\''+p.id+'\',1)"><i class="ri-add-line"></i></button>'+
+        '<button class="btn btn-pri" style="flex:1;padding:8px 10px;font-size:13px" '+(st<=0?'disabled':'')+' onclick="App.addToCart(\''+p.id+'\')"><i class="ri-shopping-cart-line"></i> '+(st<=0?'หมด':'ใส่ตะกร้า')+'</button>'+
+      '</div>'+
+    '</div></div>';
+}
+function renderMyOrders(){
+  var mine = state.orders.filter(function(o){return o.name===state.user.name}).reverse();
+  if(mine.length===0) return '<div style="text-align:center;padding:60px 20px;background:var(--card);border:1px solid var(--border);border-radius:16px"><i class="ri-inbox-line" style="font-size:48px;color:var(--muted)"></i><div style="margin-top:12px;font-weight:600">ยังไม่มีคำสั่งซื้อ</div><div style="font-size:13px;color:var(--muted);margin-top:4px">ไปเลือกสินค้าและสั่งจองได้เลย</div></div>';
+  return '<div style="display:flex;flex-direction:column;gap:14px">'+mine.map(function(o){
+    var items = o.items.map(function(i){return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>'+esc(i.name)+(i.size&&i.size!=='เดียว'?' (ไซส์ '+i.size+')':'')+' × '+i.qty+'</span><span style="font-weight:600">'+fmt(i.price*i.qty)+' บาท</span></div>'}).join('');
+    return '<div class="pcard" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px">'+
+        '<div><span class="hd" style="font-weight:700">ออเดอร์ #'+o.id+'</span><div style="font-size:12px;color:var(--muted);margin-top:2px"><i class="ri-time-line"></i> '+o.time+(o.pickup?' · รับของวัน '+o.pickup:'')+'</div></div>'+
+        '<span class="st '+ST_META[o.status].cls+'">'+ST_META[o.status].label+'</span>'+
+      '</div>'+
+      '<div style="border-top:1px dashed var(--border);padding-top:8px">'+items+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">'+
+        '<span class="hd" style="font-size:17px;font-weight:700;color:var(--accent)">รวม '+fmt(o.total)+' บาท</span>'+
+        '<span><button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="App.openSlip(\''+o.id+'\')"><i class="ri-qr-code-line"></i> สลิป / QR รับของ</button></span>'+
+      '</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+function renderAdmin(){
+  var tabs = '<div style="display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap;overflow-x:auto">'+
+    '<div class="tab '+(state.adminTab==='dash'?'on':'')+'" onclick="App.setAdminTab(\'dash\')"><i class="ri-dashboard-line"></i> ภาพรวม</div>'+
+    '<div class="tab '+(state.adminTab==='orders'?'on':'')+'" onclick="App.setAdminTab(\'orders\')"><i class="ri-file-list-3-line"></i> ออเดอร์ ('+state.orders.length+')</div>'+
+    '<div class="tab '+(state.adminTab==='scan'?'on':'')+'" onclick="App.setAdminTab(\'scan\')"><i class="ri-qr-scan-line"></i> สแกน/ตรวจสอบ</div>'+
+    '<div class="tab '+(state.adminTab==='products'?'on':'')+'" onclick="App.setAdminTab(\'products\')"><i class="ri-shopping-bag-line"></i> จัดการสินค้า</div>'+
+    '<div class="tab '+(state.adminTab==='stock'?'on':'')+'" onclick="App.setAdminTab(\'stock\')"><i class="ri-stack-line"></i> จัดการสต็อก</div>'+
+    '<div class="tab '+(state.adminTab==='report'?'on':'')+'" onclick="App.setAdminTab(\'report\')"><i class="ri-file-excel-2-line"></i> รายงาน</div>'+
+  '</div>';
+  var body = state.adminTab==='dash'?renderDash():(state.adminTab==='orders'?renderOrders(true):(state.adminTab==='scan'?renderScan():(state.adminTab==='products'?renderProducts():(state.adminTab==='report'?renderReport():renderStock()))));
+  return header()+'<div class="max-w-6xl mx-auto px-4 py-6">'+tabs+body+'</div>';
+}
+function renderDash(){
+  var pending=state.orders.filter(function(o){return o.status==='pending'}).length;
+  var revenue=0;state.orders.forEach(function(o){if(o.status!=='cancelled')revenue+=o.total});
+  var low=0,out=0;
+  state.products.forEach(function(p){for(var k in p.stock){if(p.stock[k]<=0)out++;else if(p.stock[k]<5)low++}});
+  var stat=function(icon,label,val,sub,color){return '<div class="pcard" style="flex:1 1 180px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:36px;height:36px;border-radius:10px;background:'+color+';display:flex;align-items:center;justify-content:center;color:#fff"><i class="'+icon+'"></i></div><span style="font-size:12px;font-weight:600;color:var(--muted)">'+label+'</span></div><div class="hd" style="font-size:26px;font-weight:700">'+val+'</div><div style="font-size:12px;color:var(--muted)">'+sub+'</div></div>'};
+  var lowItems=[];
+  state.products.forEach(function(p){for(var k in p.stock){if(p.stock[k]<5)lowItems.push({p:p,size:k,st:p.stock[k]})}});
+  var lowHtml = lowItems.length===0 ? '<div style="color:var(--muted);font-size:13px;padding:10px 0">สต็อกปกติทั้งหมด</div>' : lowItems.map(function(x){return '<div class="rowhover" style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:600">'+esc(x.p.name)+(x.size!=='เดียว'?' · ไซส์ '+x.size:'')+'</span>'+stockBadge(x.st)+'</div>'}).join('');
+  return '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px">'+
+    stat('ri-file-list-3-line','ออเดอร์ทั้งหมด',state.orders.length,'คำสั่งซื้อทั้งหมด','var(--accent)')+
+    stat('ri-time-line','รอการยืนยัน',pending,'ออเดอร์ที่ต้องดำเนินการ','var(--accent2)')+
+    stat('ri-coins-line','มูลค่าออเดอร์',fmt(revenue)+' บาท','ยังไม่หักสินค้าคืน','#1e40af')+
+    stat('ri-alert-warning-line','สต็อกใกล้หมด/หมด',(low+out),'ไซส์: ใกล้หมด '+low+' · หมด '+out,'#b91c1c')+
+  '</div>'+
+  '<div class="pcard" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px">'+
+    '<h3 class="hd" style="font-size:16px;font-weight:700;margin-bottom:12px"><i class="ri-alert-warning-line" style="color:var(--accent2)"></i> แจ้งเตือนสต็อกใกล้หมด</h3>'+lowHtml+
+  '</div>'+
+  '<div class="pcard" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px">'+
+    '<h3 class="hd" style="font-size:16px;font-weight:700;margin-bottom:12px">ออเดอร์ล่าสุด</h3>'+renderOrders(false,5)+
+  '</div>';
+}
+function orderActions(o){
+  var a='';
+  if(o.status!=='delivered'&&o.status!=='cancelled'){
+    a+='<button class="btn btn-pri" style="padding:6px 12px;font-size:12px" onclick="App.advanceOrder(\''+o.id+'\')"><i class="ri-check-line"></i> '+NEXT_LABEL[o.status]+'</button> '+
+      '<button class="btn btn-danger" style="padding:6px 12px;font-size:12px" onclick="App.cancelOrder(\''+o.id+'\')"><i class="ri-close-line"></i> ยกเลิก</button> ';
+  }
+  a+='<button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="App.printSlip(\''+o.id+'\')"><i class="ri-printer-line"></i> พิมพ์สลิป</button>';
+  return a;
+}
+function renderOrders(full,limit){
+  var list = state.orders.slice().reverse();
+  if(limit) list=list.slice(0,limit);
+  if(list.length===0) return '<div style="text-align:center;padding:40px;color:var(--muted);font-size:14px"><i class="ri-inbox-line" style="font-size:36px"></i><div style="margin-top:8px">ยังไม่มีออเดอร์</div></div>';
+  var rows = list.map(function(o){
+    var items = o.items.map(function(i){return esc(i.name)+(i.size&&i.size!=='เดียว'?' ('+i.size+')':'')+' ×'+i.qty}).join(', ');
+    return '<div class="rowhover" style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
+        '<div><span class="hd" style="font-weight:700">#'+o.id+'</span> <span style="font-size:12px;color:var(--muted)">· '+esc(o.name)+(o.studentId?' ('+esc(o.studentId)+')':'')+' · '+esc(o.phone)+'</span><div style="font-size:12px;color:var(--muted);margin-top:2px">'+o.time+(o.pickup?' · นัดรับ '+o.pickup:'')+'</div></div>'+
+        '<span class="st '+ST_META[o.status].cls+'">'+ST_META[o.status].label+'</span></div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:8px">'+items+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span class="hd" style="font-weight:700;color:var(--accent)">'+fmt(o.total)+' บาท</span><span>'+orderActions(o)+'</span></div>'+
+    '</div>';
+  }).join('');
+  return rows;
+}
+function renderScan(){
+  if(state.verifyId){
+    var o=getOrder(state.verifyId);
+    if(!o) return '<div class="pcard" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;max-width:480px;margin:0 auto">'+
+      '<i class="ri-error-warning-line" style="font-size:44px;color:#b91c1c"></i>'+
+      '<div style="font-weight:700;margin-top:10px">ไม่พบออเดอร์ #'+esc(state.verifyId)+'</div>'+
+      '<div style="font-size:13px;color:var(--muted);margin-top:4px">ตรวจสอบเลขที่ออเดอร์อีกครั้ง</div>'+
+      '<button class="btn btn-ghost" style="margin-top:16px" onclick="App.clearVerify()"><i class="ri-arrow-left-line"></i> ตรวจสอบออเดอร์อื่น</button></div>';
+    var items=o.items.map(function(i){return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>'+esc(i.name)+(i.size&&i.size!=='เดียว'?' ('+i.size+')':'')+' × '+i.qty+'</span><span style="font-weight:600">'+fmt(i.price*i.qty)+' บาท</span></div>'}).join('');
+    return '<div class="pcard" style="background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:22px;max-width:520px;margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+
+        '<div><span class="hd" style="font-size:18px;font-weight:700">ออเดอร์ #'+o.id+'</span><div style="font-size:12px;color:var(--muted);margin-top:2px">'+esc(o.name)+(o.studentId?' · '+esc(o.studentId):'')+' · '+esc(o.phone)+'</div></div>'+
+        '<span class="st '+ST_META[o.status].cls+'">'+ST_META[o.status].label+'</span></div>'+
+      '<div style="border-top:1px dashed var(--border);padding-top:8px;margin-bottom:10px">'+items+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-size:13px;color:var(--muted)">'+o.time+(o.pickup?' · นัดรับ '+o.pickup:'')+'</span><span class="hd" style="font-size:18px;font-weight:700;color:var(--accent)">'+fmt(o.total)+' บาท</span></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+orderActions(o)+'<button class="btn btn-ghost" onclick="App.clearVerify()"><i class="ri-arrow-left-line"></i> สแกนรายการอื่น</button></div>'+
+    '</div>';
+  }
+  var cam='';
+  if(state.scanActive){
+    cam='<div class="scanbox" style="margin-bottom:14px"><video id="scanVideo" playsinline muted></video><canvas id="scanCanvas" style="display:none"></canvas></div>'+
+      '<button class="btn btn-danger" style="width:100%;margin-bottom:14px" onclick="App.stopScanBtn()"><i class="ri-stop-circle-line"></i> หยุดสแกน</button>';
+  }
+  return '<div class="pcard" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:560px;margin:0 auto">'+
+    '<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:6px"><i class="ri-qr-scan-line" style="color:var(--accent)"></i> ตรวจสอบออเดอร์ตอนรับของ</h3>'+
+    '<p style="font-size:13px;color:var(--muted);margin-bottom:16px">แม่ค้าสแกน QR จากสลิปลูกค้า หรือกรอกเลขที่ออเดอร์ 6 หลัก เพื่อตรวจสอบและอัปเดตสถานะรับของได้ทันที</p>'+
+    cam+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<input id="verifyInput" placeholder="กรอกเลขที่ออเดอร์ เช่น 123456" class="finput" style="flex:1;min-width:180px" maxlength="10">'+
+      '<button class="btn btn-pri" onclick="App.verifyOrder()"><i class="ri-search-line"></i> ตรวจสอบ</button>'+
+    '</div>'+
+    '<button class="btn btn-acc2" style="width:100%;margin-top:12px" onclick="App.startScan()"><i class="ri-camera-line"></i> เปิดกล้องสแกน QR</button>'+
+    '<div style="margin-top:12px;font-size:12px;color:var(--muted)"><i class="ri-information-line"></i> หากเปิดกล้องไม่ได้ ให้เปิดไฟล์นี้ผ่าน https หรือใช้การกรอกเลขที่ออเดอร์แทน</div>'+
+  '</div>';
+}
+function renderProducts(){
+  var rows=state.products.map(function(p){
+    return '<div class="rowhover" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">'+
+      '<div style="width:64px;height:64px;border-radius:10px;overflow:hidden;flex-shrink:0">'+productMedia(p,'width:64px;height:64px')+'</div>'+
+      '<div style="flex:1;min-width:180px"><div class="hd" style="font-weight:600;font-size:14px">'+esc(p.name)+'</div>'+
+      '<div style="font-size:12px;color:var(--muted)">'+esc(p.cat)+' · ราคา '+fmt(p.price)+' บาท · คงเหลือรวม '+totalStock(p)+' ชิ้น</div></div>'+
+      '<button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="App.editProduct(\''+p.id+'\')"><i class="ri-edit-line"></i> แก้ไข</button>'+
+      '<button class="btn btn-danger" style="padding:6px 12px;font-size:12px" onclick="App.deleteProduct(\''+p.id+'\')"><i class="ri-delete-bin-line"></i> ลบ</button>'+
+    '</div>';
+  }).join('');
+  return '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">'+
+    '<div style="font-size:13px;color:var(--muted)"><i class="ri-information-line"></i> เพิ่ม/ลบ/แก้ไขสินค้า ราคา และรูปสินค้าได้เอง ไม่ต้องแก้โค้ด ข้อมูลบันทึกในเบราว์เซอร์ทันที</div>'+
+    '<button class="btn btn-pri" onclick="App.addProduct()"><i class="ri-add-line"></i> เพิ่มสินค้าใหม่</button></div>'+rows;
+}
+function renderStock(){
+  var rows = state.products.map(function(p){
+    var total=totalStock(p);
+    var sizes = Object.keys(p.stock).map(function(s){
+      var n=p.stock[s];
+      var cls = n<=0?'stk-out':(n<5?'stk-low':'stk-ok');
+      return '<div style="display:inline-flex;align-items:center;gap:8px;margin:4px 10px 4px 0;padding:6px 10px;border:1px solid var(--border);border-radius:10px">'+
+        '<span style="font-size:13px;font-weight:700;min-width:60px">'+(s==='เดียว'?'ขนาดเดียว':s)+'</span>'+
+        '<button class="qtybtn" onclick="App.adjStock(\''+p.id+'\',\''+s+'\',-1)"><i class="ri-subtract-line"></i></button>'+
+        '<span class="stk '+cls+'" style="min-width:70px;justify-content:center">'+n+' ชิ้น</span>'+
+        '<button class="qtybtn" onclick="App.adjStock(\''+p.id+'\',\''+s+'\',1)"><i class="ri-add-line"></i></button>'+
+      '</div>';
+    }).join('');
+    return '<div class="rowhover" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
+        '<div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:10px;overflow:hidden;flex-shrink:0">'+productMedia(p,'width:36px;height:36px')+'</div><span class="hd" style="font-weight:600;font-size:14px">'+esc(p.name)+'</span></div>'+
+        '<span style="font-size:13px;color:var(--muted)">รวมทั้งหมด <strong style="color:var(--text)">'+total+'</strong> ชิ้น · ราคา '+fmt(p.price)+' บาท</span>'+
+      '</div>'+
+      '<div>'+sizes+'</div></div>';
+  }).join('');
+  return '<div style="margin-bottom:14px;font-size:13px;color:var(--muted)"><i class="ri-information-line"></i> กดปุ่ม + / − เพื่อปรับจำนวนสต็อกตามไซส์ การเปลี่ยนแปลงจะบันทึกในเบราว์เซอร์ทันที</div>'+rows;
+}
+function renderReport(){
+  var list=reportOrders();
+  var rev=0,items=0;list.forEach(function(o){if(o.status!=='cancelled'){rev+=o.total;o.items.forEach(function(i){items+=i.qty})}});
+  var noTs=state.orders.filter(function(o){return !o.ts}).length;
+  var ranges=[['all','ทั้งหมด'],['today','วันนี้'],['7d','7 วันย้อนหลัง'],['month','เดือนนี้'],['custom','กำหนดเอง']];
+  var pills=ranges.map(function(r){return '<span class="pill '+(state.reportRange===r[0]?'on':'')+'" onclick="App.setReportRange(\''+r[0]+'\')">'+r[1]+'</span>'}).join('');
+  var custom=state.reportRange==='custom'?'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label class="flabel" style="margin:0">จาก</label><input type="date" class="finput" style="width:160px" value="'+state.reportFrom+'" onchange="App.setReportFrom(this.value)"><label class="flabel" style="margin:0">ถึง</label><input type="date" class="finput" style="width:160px" value="'+state.reportTo+'" onchange="App.setReportTo(this.value)"></div>':'';
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+pills+'</div>'+custom+
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;margin:18px 0">'+
+      '<div class="pcard" style="flex:1 1 160px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px"><div style="font-size:12px;color:var(--muted);font-weight:600">จำนวนออเดอร์</div><div class="hd" style="font-size:24px;font-weight:700">'+list.length+'</div></div>'+
+      '<div class="pcard" style="flex:1 1 160px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px"><div style="font-size:12px;color:var(--muted);font-weight:600">มูลค่ารวม (ไม่รวมยกเลิก)</div><div class="hd" style="font-size:24px;font-weight:700;color:var(--accent)">'+fmt(rev)+' บาท</div></div>'+
+      '<div class="pcard" style="flex:1 1 160px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px"><div style="font-size:12px;color:var(--muted);font-weight:600">จำนวนสินค้าที่ขาย (ชิ้น)</div><div class="hd" style="font-size:24px;font-weight:700">'+items+'</div></div>'+
+    '</div>'+
+    (noTs>0?'<div style="font-size:12px;color:var(--accent2);margin-bottom:10px"><i class="ri-information-line"></i> มีออเดอร์เก่า '+noTs+' รายการที่ไม่มีบันทึกเวลา จะแสดงเฉพาะในช่วง "ทั้งหมด"</div>':'')+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<button class="btn btn-pri" onclick="App.exportExcel()"><i class="ri-file-excel-2-line"></i> ดาวน์โหลด Excel (.xlsx)</button>'+
+      '<button class="btn btn-acc2" onclick="App.exportCSV()"><i class="ri-file-text-line"></i> ดาวน์โหลด CSV</button>'+
+    '</div>'+
+    '<div style="margin-top:16px;font-size:12px;color:var(--muted)"><i class="ri-lightbulb-line"></i> ไฟล์ Excel มี 3 ชีต: ออเดอร์ (1 แถวต่อ 1 ออเดอร์), รายการสินค้า (1 แถวต่อ 1 รายการ เหมาะสำหรับตรวจนับสต็อก), และสต็อกปัจจุบัน</div>';
+}
+function renderModal(){
+  var close='<button onclick="App.closeModal()" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:16px;color:var(--muted);z-index:2"><i class="ri-close-line"></i></button>';
+  var inner='';
+  if(state.modal==='cart'){
+    if(state.cart.length===0) inner='<div style="text-align:center;padding:50px 20px"><i class="ri-shopping-cart-line" style="font-size:44px;color:var(--muted)"></i><div style="margin-top:10px;font-weight:600">ตะกร้าว่าง</div><div style="font-size:13px;color:var(--muted);margin-top:4px">เลือกสินค้าจากหน้าร้านก่อนนะ</div></div>';
+    else{
+      var items=state.cart.map(function(it,idx){var p=getP(it.pid);return '<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--border)"><div style="width:44px;height:44px;border-radius:10px;overflow:hidden;flex-shrink:0">'+productMedia(p,'width:44px;height:44px')+'</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;line-height:1.3">'+esc(p.name)+(it.size&&it.size!=='เดียว'?' · ไซส์ '+it.size:'')+'</div><div style="font-size:12px;color:var(--muted)">'+fmt(it.price)+' บาท</div></div><button class="qtybtn" onclick="App.changeCartQty('+idx+',-1)"><i class="ri-subtract-line"></i></button><span style="font-weight:700;min-width:20px;text-align:center;font-size:13px">'+it.qty+'</span><button class="qtybtn" onclick="App.changeCartQty('+idx+',1)"><i class="ri-add-line"></i></button><button class="qtybtn" style="color:#b91c1c;border-color:#fecaca" onclick="App.removeCart('+idx+')"><i class="ri-delete-bin-line"></i></button></div>'}).join('');
+      inner='<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:14px;padding-right:30px"><i class="ri-shopping-cart-line"></i> ตะกร้าสินค้า ('+cartCount()+')</h3>'+items+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0"><span style="color:var(--muted);font-size:14px">ยอดรวมทั้งหมด</span><span class="hd" style="font-size:22px;font-weight:700;color:var(--accent)">'+fmt(cartTotal())+' บาท</span></div>'+
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;background:var(--accent-soft);padding:10px 12px;border-radius:10px"><i class="ri-information-line"></i> สั่งจองล่วงหน้า ชำระเงินที่ร้านค้าเมื่อมารับของ ร้านค้าจะแจ้งยืนยันผ่านไลน์/โทรศัพท์</div>'+
+        '<button class="btn btn-pri" style="width:100%;padding:12px" onclick="App.openModal(\'checkout\')"><i class="ri-arrow-right-circle-line"></i> ดำเนินการสั่งจอง</button>';
+    }
+    return '<div class="overlay side" onclick="if(event.target===this)App.closeModal()"><div style="width:100%;max-width:440px;background:var(--card);padding:22px;position:relative;min-height:100%;box-shadow:-8px 0 30px rgba(0,0,0,.15)">'+close+inner+'</div></div>';
+  }
+  if(state.modal==='checkout'){
+    inner='<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:6px;padding-right:30px"><i class="ri-file-list-3-line"></i> ยืนยันการสั่งจอง</h3>'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:16px">ยอดรวม <strong style="color:var(--accent)">'+fmt(cartTotal())+' บาท</strong> · ชำระที่ร้านเมื่อรับของ</div>'+
+      '<label class="flabel">ชื่อผู้สั่งจอง</label><input id="coName" value="'+esc(state.user.name)+'" class="finput" style="margin-bottom:12px">'+
+      '<label class="flabel">เบอร์โทรศัพท์ (สำหรับแจ้งยืนยัน)</label><input id="coPhone" placeholder="08x-xxx-xxxx" class="finput" style="margin-bottom:12px">'+
+      '<label class="flabel">วันที่ต้องการรับของ</label><input id="coPickup" type="date" class="finput" style="margin-bottom:18px">'+
+      '<button class="btn btn-pri" style="width:100%;padding:12px" onclick="App.submitOrder()"><i class="ri-check-double-line"></i> ยืนยันสั่งจอง</button>';
+  }
+  else if(state.modal==='contact'){
+    inner='<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:14px;padding-right:30px"><i class="ri-customer-service-2-line"></i> ติดต่อผู้ดูแลร้านค้า / อาจารย์</h3>'+
+      '<div style="display:flex;flex-direction:column;gap:10px;font-size:14px">'+
+        '<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px"><i class="ri-message-3-line" style="color:var(--accent);font-size:20px"></i><div><div style="font-weight:600">LINE Official</div><div style="font-size:12px;color:var(--muted)">@ntc_nonstore (ตัวอย่าง)</div></div></div>'+
+        '<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px"><i class="ri-phone-line" style="color:var(--accent);font-size:20px"></i><div><div style="font-weight:600">โทรศัพท์ร้านค้า</div><div style="font-size:12px;color:var(--muted)">02-xxx-xxxx ต่อ 123 (ตัวอย่าง)</div></div></div>'+
+        '<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px"><i class="ri-time-line" style="color:var(--accent);font-size:20px"></i><div><div style="font-weight:600">เวลาเปิดร้าน</div><div style="font-size:12px;color:var(--muted)">จันทร์–ศุกร์ 08:30–16:30 น. (ตัวอย่าง)</div></div></div>'+
+      '</div>'+
+      '<button class="btn btn-acc2" style="width:100%;padding:12px;margin-top:18px" onclick="App.gotoAdmin()"><i class="ri-store-line"></i> เข้าสู่ระบบผู้ดูแลร้านค้า</button>';
+  }
+  else if(state.modal==='success'){
+    var o=state.lastOrder;
+    inner='<div style="text-align:center;padding:10px 0 20px"><div style="width:64px;height:64px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px"><i class="ri-check-line" style="font-size:36px"></i></div>'+
+      '<h3 class="hd" style="font-size:20px;font-weight:700;margin-bottom:6px">สั่งจองสำเร็จ!</h3>'+
+      '<div style="font-size:14px;color:var(--muted);margin-bottom:16px">ออเดอร์ของคุณถูกส่งไปยังระบบผู้ดูแลร้านค้าแล้ว</div>'+
+      qrBlock(o,150)+
+      '<div style="background:var(--card);border:2px dashed var(--accent);border-radius:14px;padding:18px;text-align:left;margin-bottom:16px">'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--muted);font-size:13px">สถานะ</span><span class="st st-pending">รอการยืนยันจากร้านค้า</span></div>'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--muted);font-size:13px">ยอดรวม</span><span style="font-weight:700;color:var(--accent)">'+fmt(o.total)+' บาท</span></div>'+
+        (o.pickup?'<div style="display:flex;justify-content:space-between"><span style="color:var(--muted);font-size:13px">นัดรับของ</span><span style="font-weight:600">'+o.pickup+'</span></div>':'')+
+      '</div>'+
+      '<button class="btn btn-ghost" style="width:100%;padding:12px;margin-bottom:8px" onclick="App.printSlip(\''+o.id+'\')"><i class="ri-printer-line"></i> พิมพ์สลิป / ใบเสร็จ</button>'+
+      '<button class="btn btn-pri" style="width:100%;padding:12px" onclick="App.closeModal();App.setView(\'orders\')"><i class="ri-file-list-3-line"></i> ดูคำสั่งซื้อของฉัน</button>'+
+      '<button class="btn btn-ghost" style="width:100%;padding:12px;margin-top:8px" onclick="App.closeModal()"><i class="ri-store-2-line"></i> กลับไปเลือกสินค้า</button></div>';
+  }
+  else if(state.modal==='slip'){
+    var so=getOrder(state.slipOrderId);
+    if(so){
+      var sitems=so.items.map(function(i){return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>'+esc(i.name)+(i.size&&i.size!=='เดียว'?' ('+i.size+')':'')+' × '+i.qty+'</span><span style="font-weight:600">'+fmt(i.price*i.qty)+' บาท</span></div>'}).join('');
+      inner='<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:10px;padding-right:30px"><i class="ri-qr-code-line"></i> สลิปรับสินค้า</h3>'+
+        qrBlock(so,150)+
+        '<div style="border:1px dashed var(--border);border-radius:12px;padding:14px;margin-bottom:14px">'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted);font-size:13px">ผู้สั่งจอง</span><span style="font-weight:600;font-size:13px">'+esc(so.name)+(so.studentId?' ('+esc(so.studentId)+')':'')+'</span></div>'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted);font-size:13px">เบอร์โทร</span><span style="font-weight:600;font-size:13px">'+esc(so.phone)+'</span></div>'+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted);font-size:13px">วันเวลาสั่งจอง</span><span style="font-size:13px">'+so.time+'</span></div>'+
+        (so.pickup?'<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted);font-size:13px">นัดรับของ</span><span style="font-weight:600;font-size:13px">'+so.pickup+'</span></div>':'')+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--muted);font-size:13px">สถานะ</span><span class="st '+ST_META[so.status].cls+'">'+ST_META[so.status].label+'</span></div>'+
+        '<div style="border-top:1px dashed var(--border);padding-top:8px;margin-top:6px">'+sitems+'</div>'+
+        '<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><span style="font-weight:700">รวมทั้งหมด</span><span class="hd" style="font-weight:700;color:var(--accent)">'+fmt(so.total)+' บาท</span></div>'+
+        '</div>'+
+        '<button class="btn btn-pri" style="width:100%;padding:12px" onclick="App.printSlip(\''+so.id+'\')"><i class="ri-printer-line"></i> พิมพ์สลิป / ใบเสร็จ</button>';
+    }else inner='<div style="padding:30px;text-align:center;color:var(--muted)">ไม่พบออเดอร์</div>';
+  }
+  else if(state.modal==='productEdit'){
+    var p=(state.editingProduct&&state.editingProduct!=='new')?getP(state.editingProduct):null;
+    var catOpts=catsList().slice(1).map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+    var iconOpts=ICONS.map(function(ic){return '<option value="'+ic+'"'+(p&&p.icon===ic?' selected':'')+'>'+ic+'</option>'}).join('');
+    var gradOpts=GRADS.map(function(g,i){return '<option value="'+g+'"'+(p&&p.grad===g?' selected':'')+'>สีแบบที่ '+(i+1)+'</option>'}).join('');
+    inner='<h3 class="hd" style="font-size:18px;font-weight:700;margin-bottom:14px;padding-right:30px"><i class="ri-shopping-bag-line"></i> '+(p?'แก้ไขสินค้า':'เพิ่มสินค้าใหม่')+'</h3>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+        '<div style="grid-column:1/-1"><label class="flabel">ชื่อสินค้า</label><input id="pe_name" class="finput" value="'+(p?esc(p.name):'')+'" placeholder="เช่น เสื้อเชิ้ตนักศึกษา"></div>'+
+        '<div><label class="flabel">หมวดหมู่</label><input id="pe_cat" class="finput" list="catList" value="'+(p?esc(p.cat):'ชุดนักศึกษา')+'"><datalist id="catList">'+catOpts+'</datalist></div>'+
+        '<div><label class="flabel">ราคา (บาท)</label><input id="pe_price" type="number" min="0" class="finput" value="'+(p?p.price:'')+'"></div>'+
+        '<div style="grid-column:1/-1"><label class="flabel">ไซส์ (คั่นด้วยเครื่องหมายจุลภาค เช่น S,M,L,XL หรือพิมพ์ "เดียว")</label><input id="pe_sizes" class="finput" value="'+(p?p.sizes.join(','):'เดียว')+'"></div>'+
+        '<div style="grid-column:1/-1"><button type="button" class="btn btn-ghost" style="width:100%" onclick="App.genStockInputs()"><i class="ri-refresh-line"></i> สร้างช่องกรอกสต็อกตามไซส์</button></div>'+
+        '<div id="pe_stockbox" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"></div>'+
+        '<div><label class="flabel">ไอคอน (กรณีไม่มีรูป)</label><select id="pe_icon" class="finput">'+iconOpts+'</select></div>'+
+        '<div><label class="flabel">สีพื้นหลัง (กรณีไม่มีรูป)</label><select id="pe_grad" class="finput">'+gradOpts+'</select></div>'+
+        '<div style="grid-column:1/-1"><label class="flabel">รูปสินค้า (อัปโหลดได้ จะถูกย่อขนาดอัตโนมัติ)</label>'+
+          '<input id="pe_img" type="file" accept="image/*" class="finput" style="padding:6px" onchange="App.onProductImg(this)">'+
+          '<div id="pe_preview" style="margin-top:8px"></div></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-pri" style="flex:1;padding:12px" onclick="App.saveProduct()"><i class="ri-save-line"></i> บันทึกสินค้า</button>'+
+      '<button class="btn btn-ghost" style="padding:12px" onclick="App.closeModal()">ยกเลิก</button></div>';
+    setTimeout(function(){App.genStockInputs()},60);
+  }
+  var wide=(state.modal==='productEdit')?'max-width:640px':'max-width:460px';
+  return '<div class="overlay" onclick="if(event.target===this)App.closeModal()"><div style="width:100%;'+wide+';background:var(--card);border-radius:18px;padding:24px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25);align-self:flex-start">'+close+inner+'</div></div>';
+}
+/* พิมพ์สลิป */
+function printSlipHtml(o){
+  var qr=qrDataURL('NTC-ORDER:'+o.id,180);
+  var rows=o.items.map(function(i){return '<tr><td>'+esc(i.name)+(i.size&&i.size!=='เดียว'?' ('+i.size+')':'')+'</td><td style="text-align:center;width:40px">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price*i.qty)+'</td></tr>'}).join('');
+  return '<div class="rcpt">'+
+    '<h2>ร้านค้าอุปกรณ์การเรียนออนไลน์</h2>'+
+    '<div class="sub">วิทยาลัยเทคนิคนนทบุรี · ใบเสร็จ / สลิปรับสินค้า</div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px"><span>เลขที่ออเดอร์</span><strong>#'+o.id+'</strong></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px"><span>วันเวลา</span><span>'+o.time+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px"><span>ผู้รับ</span><span>'+esc(o.name)+(o.studentId?' ('+esc(o.studentId)+')':'')+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px"><span>เบอร์โทร</span><span>'+esc(o.phone)+'</span></div>'+
+    (o.pickup?'<div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px"><span>นัดรับของ</span><span>'+o.pickup+'</span></div>':'')+
+    '<table><thead><tr><td style="font-weight:700">สินค้า</td><td style="text-align:center;font-weight:700">จำนวน</td><td style="text-align:right;font-weight:700">ราคา</td></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #333;padding-top:6px"><span class="tot">รวมทั้งหมด</span><span class="tot">'+fmt(o.total)+' บาท</span></div>'+
+    '<div style="font-size:11px;margin-top:6px">สถานะ: '+ST_META[o.status].label+' · ชำระเงินที่ร้านเมื่อรับของ</div>'+
+    (qr?'<div class="qr"><img src="'+qr+'" style="width:130px;height:130px"><div style="font-size:10px;color:#666">แสดง QR นี้ให้แม่ค้าสแกนตอนรับของ</div></div>':'')+
+    '<div class="ft">ขอบคุณที่ใช้บริการ · วิทยาลัยเทคนิคนนทบุรี</div></div>';
+}
+
+var App={
+  login:function(role){
+    var name = role==='student'?(document.getElementById('sName').value||'').trim():(document.getElementById('aName').value||'').trim();
+    if(!name){toast('กรุณากรอกชื่อก่อนเข้าสู่ระบบ');return}
+    state.role=role;state.user.name=name;
+    state.user.id = role==='student'?(document.getElementById('sId').value||'').trim():'';
+    state.view='home';state.adminTab='dash';state.modal=null;state.scanActive=false;state.verifyId='';
+    render();
+  },
+  logout:function(){state.role=null;state.modal=null;state.scanActive=false;render()},
+  setView:function(v){state.view=v;state.modal=null;render()},
+  setCat:function(c){state.cat=c;render()},
+  setAdminTab:function(t){state.adminTab=t;state.scanActive=false;state.verifyId='';render()},
+  selectSize:function(pid,s){state.selectedSize[pid]=s;render()},
+  changeQty:function(pid,d){var q=(state.qty[pid]||1)+d;if(q<1)q=1;state.qty[pid]=q;render()},
+  setSearch:function(v){state.search=v;render();var el=document.getElementById('searchInput');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}},
+  setPriceMin:function(v){state.priceMin=v;render()},
+  setPriceMax:function(v){state.priceMax=v;render()},
+  setSort:function(v){state.sort=v;render()},
+  clearFilter:function(){state.search='';state.priceMin='';state.priceMax='';state.sort='default';render()},
+  setReportRange:function(r){state.reportRange=r;render()},
+  setReportFrom:function(v){state.reportFrom=v;render()},
+  setReportTo:function(v){state.reportTo=v;render()},
+  addToCart:function(pid){
+    var p=getP(pid);var size=state.selectedSize[pid]||p.sizes[0];var st=p.stock[size]||0;
+    var q=state.qty[pid]||1;
+    var inCart=0;state.cart.forEach(function(i){if(i.pid===pid&&i.size===size)inCart+=i.qty});
+    if(inCart+q>st){toast('สต็อกไม่เพียงพอ (คงเหลือ '+st+' ชิ้น มีในตะกร้า '+inCart+' ชิ้น)');return}
+    var found=false;
+    state.cart.forEach(function(i){if(i.pid===pid&&i.size===size){i.qty+=q;found=true}});
+    if(!found)state.cart.push({pid:pid,size:size,qty:q,price:p.price,name:p.name});
+    toast('เพิ่ม '+p.name+' ลงตะกร้าแล้ว');
+  },
+  openModal:function(m){state.modal=m;render()},
+  closeModal:function(){state.modal=null;state.editingProduct=null;pendingImgData=null;pendingImgCleared=false;render()},
+  changeCartQty:function(idx,d){
+    var it=state.cart[idx];var p=getP(it.pid);var st=p.stock[it.size]||0;
+    var nq=it.qty+d;
+    if(nq<1){state.cart.splice(idx,1)}else if(nq>st){toast('สต็อกคงเหลือเพียง '+st+' ชิ้น');return}else{it.qty=nq}
+    render();
+  },
+  removeCart:function(idx){state.cart.splice(idx,1);render()},
+  submitOrder:function(){
+    var name=(document.getElementById('coName').value||'').trim();
+    var phone=(document.getElementById('coPhone').value||'').trim();
+    var pickup=(document.getElementById('coPickup').value||'');
+    if(!name||!phone){toast('กรุณากรอกชื่อและเบอร์โทรศัพท์');return}
+    if(state.cart.length===0){toast('ตะกร้าว่าง');return}
+    state.cart.forEach(function(it){var p=getP(it.pid);if(p&&p.stock[it.size]!==undefined)p.stock[it.size]-=it.qty});
+    var items=state.cart.map(function(i){return{name:i.name,size:i.size,qty:i.qty,price:i.price}});
+    var id=Date.now().toString().slice(-6);
+    while(state.orders.some(function(o){return o.id===id}))id=(parseInt(id,10)+1).toString().slice(-6);
+    var o={id:id,ts:Date.now(),name:name,studentId:state.user.id,phone:phone,pickup:pickup,items:items,total:cartTotal(),status:'pending',time:new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})};
+    state.orders.push(o);state.lastOrder=o;
+    save('ntc_products_v1',state.products);save('ntc_orders_v1',state.orders);
+    state.cart=[];state.modal='success';
+    render();
+  },
+  advanceOrder:function(id){
+    state.orders.forEach(function(o){if(o.id===id&&NEXT[o.status])o.status=NEXT[o.status]});
+    save('ntc_orders_v1',state.orders);toast('อัปเดตสถานะออเดอร์แล้ว');render();
+  },
+  cancelOrder:function(id){
+    state.orders.forEach(function(o){if(o.id===id&&o.status!=='delivered'&&o.status!=='cancelled'){
+      o.status='cancelled';
+      o.items.forEach(function(i){var p=state.products.find(function(pp){return pp.name===i.name});if(p&&p.stock[i.size]!==undefined)p.stock[i.size]+=i.qty});
+    }});
+    save('ntc_orders_v1',state.orders);save('ntc_products_v1',state.products);toast('ยกเลิกออเดอร์และคืนสต็อกแล้ว');render();
+  },
+  adjStock:function(pid,s,d){
+    var p=getP(pid);if(p&&p.stock[s]!==undefined){p.stock[s]=Math.max(0,p.stock[s]+d);save('ntc_products_v1',state.products);render()}
+  },
+  gotoAdmin:function(){state.role='admin';state.user.name=state.user.name||'ผู้ดูแล';state.modal=null;render()},
+  openSlip:function(id){state.slipOrderId=id;state.modal='slip';render()},
+  printSlip:function(id){
+    var o=getOrder(id);if(!o){toast('ไม่พบออเดอร์');return}
+    document.getElementById('printArea').innerHTML=printSlipHtml(o);
+    setTimeout(function(){window.print()},120);
+  },
+  startScan:function(){state.scanActive=true;state.verifyId='';render();setTimeout(attachScan,80)},
+  stopScanBtn:function(){stopScan();state.scanActive=false;render()},
+  verifyOrder:function(){var v=(document.getElementById('verifyInput').value||'').trim();if(!v){toast('กรุณากรอกเลขที่ออเดอร์');return}state.verifyId=v;state.scanActive=false;render()},
+  clearVerify:function(){state.verifyId='';render()},
+  addProduct:function(){state.editingProduct='new';pendingImgData=null;pendingImgCleared=false;state.modal='productEdit';render()},
+  editProduct:function(id){state.editingProduct=id;pendingImgData=null;pendingImgCleared=false;state.modal='productEdit';render()},
+  deleteProduct:function(id){var p=getP(id);if(!p)return;if(!confirm('ยืนยันการลบสินค้า "'+p.name+'" ?'))return;state.products=state.products.filter(function(x){return x.id!==id});save('ntc_products_v1',state.products);recomputeMax();toast('ลบสินค้าแล้ว');render()},
+  onProductImg:function(inp){var f=inp.files&&inp.files[0];if(!f)return;downscaleImg(f,function(data){pendingImgData=data;pendingImgCleared=false;var pv=document.getElementById('pe_preview');if(pv)pv.innerHTML='<img src="'+data+'" style="max-width:140px;border-radius:10px;border:1px solid var(--border)"> <button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;vertical-align:top" onclick="App.clearProductImg()"><i class="ri-delete-bin-line"></i> ลบรูป</button>'})},
+  clearProductImg:function(){pendingImgData=null;pendingImgCleared=true;var pv=document.getElementById('pe_preview');if(pv)pv.innerHTML='';var inp=document.getElementById('pe_img');if(inp)inp.value=''},
+  genStockInputs:function(){
+    var raw=val('pe_sizes');var sizes=raw.split(',').map(function(s){return s.trim()}).filter(Boolean);
+    if(sizes.length===0)sizes=['เดียว'];
+    var p=(state.editingProduct&&state.editingProduct!=='new')?getP(state.editingProduct):null;
+    var html=sizes.map(function(s){var cur=p&&p.stock&&p.stock[s]!==undefined?p.stock[s]:0;return '<div style="flex:1;min-width:120px"><label class="flabel">สต็อกไซส์ '+esc(s)+'</label><input type="number" min="0" class="finput" id="pe_stk_'+s.replace(/[^a-zA-Z0-9ก-๙]/g,'')+'" value="'+cur+'"></div>'}).join('');
+    var box=document.getElementById('pe_stockbox');if(box)box.innerHTML=html;
+  },
+  saveProduct:function(){
+    var name=val('pe_name').trim(),cat=val('pe_cat').trim(),price=parseFloat(val('pe_price'));
+    if(!name||!cat||isNaN(price)||price<0){toast('กรุณากรอกชื่อ หมวดหมู่ และราคาให้ถูกต้อง');return}
+    var sizes=val('pe_sizes').split(',').map(function(s){return s.trim()}).filter(Boolean);
+    if(sizes.length===0)sizes=['เดียว'];
+    var stock={},ok=true;
+    sizes.forEach(function(s){var n=parseInt(val('pe_stk_'+s.replace(/[^a-zA-Z0-9ก-๙]/g,'')),10);if(isNaN(n))ok=false;else stock[s]=Math.max(0,n)});
+    if(!ok){toast('กรุณากรอกจำนวนสต็อกให้ครบทุกไซส์ (กดสร้างช่องกรอกสต็อกก่อน)');return}
+    var icon=val('pe_icon')||'ri-shopping-bag-line',grad=val('pe_grad')||GRADS[0];
+    var p;
+    if(state.editingProduct==='new'){
+      p={id:'p'+Date.now().toString(36),name:name,cat:cat,price:price,icon:icon,grad:grad,sizes:sizes,stock:stock};
+      if(pendingImgData)p.img=pendingImgData;
+      state.products.push(p);
+    }else{
+      p=getP(state.editingProduct);if(!p){toast('ไม่พบสินค้า');return}
+      p.name=name;p.cat=cat;p.price=price;p.icon=icon;p.grad=grad;p.sizes=sizes;p.stock=stock;
+      if(pendingImgData)p.img=pendingImgData;else if(pendingImgCleared)delete p.img;
+    }
+    save('ntc_products_v1',state.products);recomputeMax();
+    pendingImgData=null;pendingImgCleared=false;state.modal=null;state.editingProduct=null;
+    toast('บันทึกสินค้าเรียบร้อย');render();
+  },
+  exportCSV:function(){
+    var list=reportOrders();if(list.length===0){toast('ไม่มีออเดอร์ในช่วงที่เลือก');return}
+    var head=['เลขที่ออเดอร์','วันเวลา','ชื่อผู้สั่ง','รหัสนักศึกษา','เบอร์โทร','นัดรับ','ชื่อสินค้า','ไซส์','จำนวน','ราคาต่อหน่วย','รวม(บาท)','สถานะ'];
+    var rows=[head];
+    list.forEach(function(o){o.items.forEach(function(i){rows.push([o.id,o.time,o.name,o.studentId||'',o.phone,o.pickup||'',i.name,i.size&&i.size!=='เดียว'?i.size:'',i.qty,i.price,i.price*i.qty,ST_META[o.status].label])})});
+    var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
+    downloadBlob(csv,'orders-'+stamp()+'.csv','text/csv;charset=utf-8');
+    toast('ดาวน์โหลด CSV แล้ว ('+(rows.length-1)+' รายการสินค้า)');
+  },
+  exportExcel:function(){
+    if(typeof XLSX==='undefined'){toast('ไลบรารี Excel กำลังโหลด ลองอีกครั้งในสักครู่');return}
+    var list=reportOrders();if(list.length===0){toast('ไม่มีออเดอร์ในช่วงที่เลือก');return}
+    var aoa1=[['เลขที่ออเดอร์','วันเวลา','ชื่อผู้สั่ง','รหัสนักศึกษา','เบอร์โทร','นัดรับ','สินค้า(สรุป)','จำนวนชิ้นรวม','ยอดรวม(บาท)','สถานะ']];
+    list.forEach(function(o){var sum=o.items.map(function(i){return i.name+(i.size&&i.size!=='เดียว'?'('+i.size+')':'')+'x'+i.qty}).join(', ');var q=0;o.items.forEach(function(i){q+=i.qty});aoa1.push([o.id,o.time,o.name,o.studentId||'',o.phone,o.pickup||'',sum,q,o.total,ST_META[o.status].label])});
+    var aoa2=[['เลขที่ออเดอร์','วันเวลา','ชื่อสินค้า','ไซส์','จำนวน','ราคาต่อหน่วย','รวม(บาท)','สถานะ']];
+    list.forEach(function(o){o.items.forEach(function(i){aoa2.push([o.id,o.time,i.name,i.size&&i.size!=='เดียว'?i.size:'',i.qty,i.price,i.price*i.qty,ST_META[o.status].label])})});
+    var aoa3=[['รหัสสินค้า','ชื่อสินค้า','หมวด','ไซส์','คงเหลือ','ราคา(บาท)']];
+    state.products.forEach(function(p){Object.keys(p.stock).forEach(function(s){aoa3.push([p.id,p.name,p.cat,s==='เดียว'?'ขนาดเดียว':s,p.stock[s],p.price])})});
+    var wb=XLSX.utils.book_new();
+    var s1=XLSX.utils.aoa_to_sheet(aoa1);s1['!cols']=[{wch:12},{wch:18},{wch:20},{wch:12},{wch:14},{wch:12},{wch:40},{wch:12},{wch:12},{wch:14}];
+    var s2=XLSX.utils.aoa_to_sheet(aoa2);s2['!cols']=[{wch:12},{wch:18},{wch:30},{wch:8},{wch:8},{wch:12},{wch:10},{wch:14}];
+    var s3=XLSX.utils.aoa_to_sheet(aoa3);s3['!cols']=[{wch:10},{wch:30},{wch:16},{wch:10},{wch:8},{wch:10}];
+    XLSX.utils.book_append_sheet(wb,s1,'ออเดอร์');
+    XLSX.utils.book_append_sheet(wb,s2,'รายการสินค้า');
+    XLSX.utils.book_append_sheet(wb,s3,'สต็อกปัจจุบัน');
+    XLSX.writeFile(wb,'orders-'+stamp()+'.xlsx');
+    toast('ดาวน์โหลด Excel แล้ว');
+  }
+};
+window.App=App;
+render();
+})();
+</script>
+</body>
+</html>
